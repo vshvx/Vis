@@ -1,0 +1,44 @@
+name: Build QA Auditor v3 APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Unzip v3 project
+        run: unzip -o Vishvaa_QA_Auditor_Android_v3.zip
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Build Debug APK
+        working-directory: VishvaaQAAuditor
+        run: gradle assembleDebug --stacktrace
+
+      - name: Rename APK
+        working-directory: VishvaaQAAuditor
+        run: |
+          mkdir -p release-apk
+          cp app/build/outputs/apk/debug/app-debug.apk release-apk/QA-Auditor-v3.apk
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: QA-Auditor-v3-APK
+          path: VishvaaQAAuditor
